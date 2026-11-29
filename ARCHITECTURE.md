@@ -78,7 +78,7 @@ Home, Closet, Create, Explore y Profile se abren desde la barra inferior. Home (
 - Home y Create leen las prendas del mismo `ClosetModule` que usa Closet. Las categorías abren la búsqueda y selección de ese módulo.
 - Create muestra la bandeja compartida. El límite de tres prendas lo define `OutfitTray`. **Try on Me** abre **Ready to Try**, donde se elige la foto y se solicita consentimiento antes de generar.
 - Explore y las recomendaciones siguen preparados para recibir datos del futuro API Gateway. Sus listas muestran estados vacíos mientras faltan los contratos de catálogo y ranking.
-- El módulo conectado y sus opciones locales se describen en [Closet](lib/closet/README.md). Para una prueba completa usa IAM en `:8080`, Digital Closet en `:8081` y el worker de vistas previas en `:8082`.
+- El módulo conectado y sus opciones locales se describen en [Closet](lib/closet/README.md). Para una prueba completa usa IAM en `:8080`, Digital Closet en `:8081` (que también genera las vistas previas).
 
 [Mockups en Figma](https://www.figma.com/design/91cHpDWFyA9XmEFbw0Y5vN/Untitled?node-id=0-1)
 

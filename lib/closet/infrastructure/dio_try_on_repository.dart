@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 import '../domain/closet_repository.dart';
 import 'dio_closet_repository.dart';
 
-/// Talks to the visualization worker of Digital Closet.
+/// Look generation, served by the Digital Closet service itself (same port as the closet).
 class DioTryOnRepository implements TryOnRepository {
   DioTryOnRepository({Dio? dio, String? baseUrl, required this.accessToken})
     : _dio = dio ?? Dio() {
@@ -12,7 +12,7 @@ class DioTryOnRepository implements TryOnRepository {
     _dio.options = BaseOptions(
       baseUrl:
           baseUrl ??
-          serviceUrl(const String.fromEnvironment('TRYON_BASE_URL'), 8082),
+          serviceUrl(const String.fromEnvironment('TRYON_BASE_URL'), 8081),
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 60),
       sendTimeout: const Duration(seconds: 60),
