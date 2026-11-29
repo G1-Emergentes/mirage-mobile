@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:miragemobile/avatar/infrastructure/body_photo_repository.dart';
 import 'package:miragemobile/closet/domain/closet_repository.dart';
 import 'package:miragemobile/closet/domain/outfit.dart';
 import 'package:miragemobile/closet/domain/garment.dart';
@@ -167,4 +168,14 @@ class FakeOutfits implements OutfitRepository {
   Future<void> remove(String id) async => saved.removeWhere((o) => o.id == id);
   @override
   void close() {}
+}
+
+class FakeBodyPhoto implements BodyPhotoRepository {
+  Uint8List? saved;
+  @override
+  Future<Uint8List?> load() async => saved;
+  @override
+  Future<void> save(Uint8List jpeg) async => saved = jpeg;
+  @override
+  Future<void> remove() async => saved = null;
 }
