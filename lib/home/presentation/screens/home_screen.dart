@@ -17,6 +17,7 @@ class HomeScreen extends StatelessWidget {
     this.displayName,
     this.onRecommendations,
     this.onTryOnGlasses,
+    this.discover,
   });
 
   final Widget navigation;
@@ -28,6 +29,9 @@ class HomeScreen extends StatelessWidget {
   /// Opens the virtual try-on of glasses (AR on the face).
   final VoidCallback? onTryOnGlasses;
   final ValueChanged<ClosetGroup> onCategory;
+
+  /// Content under "Discover for You".
+  final Widget? discover;
 
   @override
   Widget build(BuildContext context) => MirageFeaturePage(
@@ -176,7 +180,8 @@ class HomeScreen extends StatelessWidget {
         ),
       const SizedBox(height: 10),
       _section(context, 'Discover for You', 'Explore', onExplore),
-      const MirageNotice('Explore new finds and more ways to wear.'),
+      discover ??
+          const MirageNotice('Explore new finds and more ways to wear.'),
     ],
   );
 

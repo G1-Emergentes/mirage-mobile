@@ -17,6 +17,7 @@ Future<ClosetModule> openCloset(
   FakeCloset? closet,
   FakeTryOn? tryOn,
   FakeOutfits? outfits,
+  FakeBodyPhoto? bodyPhoto,
 }) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
@@ -39,6 +40,7 @@ Future<ClosetModule> openCloset(
     tryOnRepository:
         tryOn ?? FakeTryOn([TryOnState.pending, TryOnState.ready]),
     outfitRepository: outfits ?? FakeOutfits(),
+    bodyPhotoRepository: bodyPhoto ?? FakeBodyPhoto(),
   );
   addTearDown(module.dispose);
   await tester.pumpWidget(
@@ -72,11 +74,17 @@ void main() {
     expect(find.text('1 pieces'), findsNWidgets(3)); // bottoms, shoes, accessories
     expect(find.text('Tops'), findsWidgets);
     expect(find.text('+ Add New Item'), findsOneWidget);
-    // Choosing a chip shows only that group.
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Shoes'));
+    // The three views of the closet.
+    for (final tab in ['Clothes', 'Outfits', 'Looks']) {
+      expect(find.widgetWithText(ChoiceChip, tab), findsOneWidget);
+    }
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Outfits'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('group-shoes')), findsOneWidget);
     expect(find.byKey(const ValueKey('group-tops')), findsNothing);
+    expect(find.textContaining('No outfits yet'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Looks'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No looks yet'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -203,8 +211,11 @@ void main() {
     );
     await outfits.attachImage('o0', Uint8List(1), 'image/png');
     final module = await openCloset(tester, outfits: outfits);
-    await tester.ensureVisible(find.byKey(const ValueKey('saved-outfits')));
-    await tester.tap(find.byKey(const ValueKey('saved-outfits')));
+    // Its saved picture is listed under Looks.
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Looks'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('look-tile-o0')), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Outfits'));
     await tester.pumpAndSettle();
     expect(find.text('Fiesta'), findsOneWidget);
     expect(find.text('LOOK SAVED'), findsOneWidget);
@@ -216,6 +227,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(module.outfits.byId('o0')!.garmentIds, ['a']);
     expect(module.outfits.byId('o0')!.hasImage, isFalse);
+  });
+
+  testWidgets('the body photo saved in the account is used and can be removed', (
+    tester,
+  ) async {
+    final bodyPhoto = FakeBodyPhoto()..saved = tinyPng;
+    final module = await openCloset(tester, bodyPhoto: bodyPhoto);
+    module.tray.toggle(module.closet.garments.first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('try-on')));
+    await tester.tap(find.byKey(const ValueKey('try-on')));
+    await tester.pumpAndSettle();
+    expect(find.text('Body photo added ✓'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('photo-remove')));
+    await tester.tap(find.byKey(const ValueKey('photo-remove')));
+    await tester.pumpAndSettle();
+    expect(bodyPhoto.saved, isNull);
+    expect(PersonPhoto.bytes, isNull);
+    expect(find.text('Saved avatar photo'), findsOneWidget);
   });
 
   testWidgets('a failed look explains what to do and can be retried', (tester) async {

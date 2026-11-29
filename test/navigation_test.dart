@@ -12,6 +12,7 @@ import 'package:miragemobile/iam/application/iam_controller.dart';
 import 'package:miragemobile/shared/widgets/mirage_bottom_navigation.dart';
 import 'closet_fakes.dart';
 import 'support/fake_auth_repository.dart';
+import 'support/fake_social_repository.dart';
 
 class _AuthenticatedCloset extends FakeCloset {
   _AuthenticatedCloset(this.token);
@@ -61,6 +62,7 @@ void main() {
       // The shell owns (and disposes) the module it is given.
       final module = ClosetModule(
         accessToken: controller.avatarAccessToken,
+        bodyPhotoRepository: FakeBodyPhoto(),
         closetRepository: _AuthenticatedCloset(controller.avatarAccessToken)
           ..serveUrls = false
           ..items = [piece('one', name: 'Linen shirt')],
@@ -74,7 +76,11 @@ void main() {
             home: ListenableBuilder(
               listenable: controller,
               builder: (context, _) =>
-                  AuthenticatedShell(controller: controller, closetModule: module),
+                  AuthenticatedShell(
+                    controller: controller,
+                    closetModule: module,
+                    socialRepository: FakeSocialRepository(),
+                  ),
             ),
           ),
         ),
@@ -150,14 +156,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('navigation-3')));
       await tester.pumpAndSettle();
-      expect(find.text('Matches Your Closet'), findsOneWidget);
-      await tester.runAsync(() async {
-        await precacheImage(
-          const AssetImage('assets/design/editorial.png'),
-          boundary.currentContext!,
-        );
-      });
-      await tester.pumpAndSettle();
+      expect(find.text('Community'), findsOneWidget);
+      expect(find.text('Share a look'), findsOneWidget);
       await capture('explore');
       await tester.tap(find.byKey(const ValueKey('navigation-0')));
       await tester.pumpAndSettle();

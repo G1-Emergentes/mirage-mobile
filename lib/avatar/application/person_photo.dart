@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 
-/// Full-body photo the user chose when no saved avatar could be opened.
+/// Full-body photo used for outfit previews.
 ///
-/// Outfit previews send it with the request (`person_photo`) instead of the saved avatar
-/// photo. It lives only in memory while the app is open: nothing is stored on a server and
-/// the user must pick it again after restarting the app.
+/// Previews send it with the request (`person_photo`) instead of the saved avatar photo.
+/// This is the in-memory copy; the saved one lives in the account (BodyPhotoRepository).
+/// Cleared on sign-out.
 class PersonPhoto {
   PersonPhoto._();
   static Uint8List? bytes;

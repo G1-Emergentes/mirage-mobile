@@ -1,3 +1,5 @@
+import '../avatar/application/person_photo.dart';
+import '../avatar/infrastructure/body_photo_repository.dart';
 import 'application/accessory_models_controller.dart';
 import 'application/closet_controller.dart';
 import 'application/outfit_tray.dart';
@@ -18,7 +20,11 @@ class ClosetModule {
     TryOnRepository? tryOnRepository,
     OutfitRepository? outfitRepository,
     AccessoryModelApi? accessoryModelApi,
-  }) : closet = ClosetController(
+    BodyPhotoRepository? bodyPhotoRepository,
+  }) : bodyPhoto =
+           bodyPhotoRepository ??
+           DioBodyPhotoRepository(accessToken: accessToken),
+       closet = ClosetController(
          closetRepository ?? DioClosetRepository(accessToken: accessToken),
        ),
        tryOn = TryOnController(
@@ -32,6 +38,7 @@ class ClosetModule {
            accessoryModelApi ?? AccessoryModelApi(accessToken: accessToken) {
     models3d = AccessoryModelsController(accessoryModels);
   }
+  final BodyPhotoRepository bodyPhoto;
   final ClosetController closet;
   final TryOnController tryOn;
   final OutfitsController outfits;
@@ -47,6 +54,8 @@ class ClosetModule {
   late final AccessoryModelsController models3d;
 
   void dispose() {
+    // The next account must not see this one's photo.
+    PersonPhoto.bytes = null;
     closet.dispose();
     tryOn.dispose();
     outfits.dispose();

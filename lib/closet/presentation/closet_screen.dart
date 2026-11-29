@@ -9,7 +9,7 @@ import 'closet_widgets.dart';
 import 'saved_outfits_screen.dart';
 import 'try_on_screens.dart';
 
-/// "My Closet": the four groups with their counts. Root of the Closet tab.
+/// "My Closet": clothes by group, saved outfits and saved looks. Root of the Closet tab.
 class ClosetScreen extends StatefulWidget {
   const ClosetScreen({
     super.key,
@@ -23,7 +23,8 @@ class ClosetScreen extends StatefulWidget {
 }
 
 class _ClosetScreenState extends State<ClosetScreen> {
-  ClosetGroup? filter;
+  static const _tabs = ['Clothes', 'Outfits', 'Looks'];
+  int _tab = 0;
   static const _cardColors = {
     ClosetGroup.tops: MirageColors.lavender,
     ClosetGroup.bottoms: MirageColors.blue,
@@ -152,7 +153,6 @@ class _ClosetScreenState extends State<ClosetScreen> {
     listenable: widget.module.closet,
     builder: (context, _) {
       final closet = widget.module.closet;
-      final groups = filter == null ? ClosetGroup.values : [filter!];
       return MirageScreen(
         topPadding: 0,
         bottomNavigationBar: widget.bottomNavigationBar,
@@ -169,14 +169,18 @@ class _ClosetScreenState extends State<ClosetScreen> {
             ),
             const SizedBox(height: 16),
             ClosetChips(
-              labels: ['All', for (final g in ClosetGroup.values) g.label],
-              selected: filter == null ? 0 : filter!.index + 1,
-              onSelected: (i) => setState(
-                () => filter = i == 0 ? null : ClosetGroup.values[i - 1],
-              ),
+              labels: _tabs,
+              selected: _tab,
+              onSelected: (i) => setState(() => _tab = i),
             ),
             const SizedBox(height: 16),
-            if (closet.loading && !closet.loaded)
+            if (_tab != 0)
+              SavedOutfits(
+                key: ValueKey(_tabs[_tab]),
+                module: widget.module,
+                looks: _tab == 2,
+              )
+            else if (closet.loading && !closet.loaded)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 60),
                 child: Center(child: CircularProgressIndicator()),
@@ -198,16 +202,9 @@ class _ClosetScreenState extends State<ClosetScreen> {
                     'Your closet is empty. Add your first piece with a photo.',
                   ),
                 ),
-              for (final group in groups) _groupCard(group),
+              for (final group in ClosetGroup.values) _groupCard(group),
             ],
             _trayBar(),
-            OutlinedButton(
-              key: const ValueKey('saved-outfits'),
-              onPressed: () => _open(SavedOutfitsScreen(module: widget.module)),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-              child: const Text('Saved Outfits'),
-            ),
-            const SizedBox(height: 10),
             MirageButton(
               key: const ValueKey('add-item'),
               label: '+ Add New Item',
