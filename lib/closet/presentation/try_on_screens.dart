@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../avatar/application/person_photo.dart';
+import '../../avatar/infrastructure/body_photo_repository.dart';
 import '../../shared/theme/mirage_theme.dart';
 import '../../shared/widgets/mirage_components.dart';
 import '../application/try_on_controller.dart';
@@ -48,16 +49,58 @@ class ReadyToTryScreen extends StatefulWidget {
 
 class _ReadyToTryScreenState extends State<ReadyToTryScreen> {
   bool consent = false, picking = false;
-  String? error;
+  String? error, photoNote;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSaved();
+  }
+
+  Future<void> _loadSaved() async {
+    if (PersonPhoto.bytes != null) return;
+    try {
+      final saved = await widget.module.bodyPhoto.load();
+      // A photo picked while this was loading wins.
+      if (mounted && saved != null && PersonPhoto.bytes == null) {
+        setState(() => PersonPhoto.bytes = saved);
+      }
+    } catch (_) {
+      // Without it the user simply picks a photo.
+    }
+  }
+
+  Future<void> _account(Future<void> Function() action, String done) async {
+    try {
+      await action();
+      if (mounted) setState(() => photoNote = done);
+    } on BodyPhotoFailure catch (e) {
+      if (mounted) setState(() => error = e.message);
+    } catch (_) {
+      if (mounted) setState(() => error = 'Could not update your photo.');
+    }
+  }
+
+  Future<void> _remove() => _account(() async {
+    await widget.module.bodyPhoto.remove();
+    PersonPhoto.bytes = null;
+  }, 'Photo removed from your account.');
 
   Future<void> _pick(ImageSource source) async {
     setState(() {
       picking = true;
       error = null;
+      photoNote = null;
     });
     try {
       final picked = await pickPhoto(source);
-      if (picked != null) PersonPhoto.bytes = picked.bytes;
+      if (picked != null) {
+        PersonPhoto.bytes = picked.bytes;
+        await _account(
+          () => widget.module.bodyPhoto.save(picked.bytes),
+          'Photo saved to your account.',
+        );
+      }
     } catch (e) {
       error = photoProblem(e);
     } finally {
@@ -202,6 +245,18 @@ class _ReadyToTryScreenState extends State<ReadyToTryScreen> {
               const SizedBox(height: 10),
               MirageNotice(error!, error: true),
             ],
+            const SizedBox(height: 8),
+            Text(
+              photoNote ??
+                  'Your body photo is saved privately in your account, so you choose it only once.',
+              style: const TextStyle(fontSize: 11, color: MirageColors.muted),
+            ),
+            if (photo != null)
+              TextButton(
+                key: const ValueKey('photo-remove'),
+                onPressed: picking ? null : _remove,
+                child: const Text('Remove my photo'),
+              ),
             const SizedBox(height: 12),
             const MirageNotice(
               'AI previews are visual approximations and may differ from real garment fit, proportions or fabric behavior.',
@@ -212,7 +267,7 @@ class _ReadyToTryScreenState extends State<ReadyToTryScreen> {
               value: consent,
               onChanged: (v) => setState(() => consent = v!),
               title: const Text(
-                'I agree to send my photo and these pieces to an image-generation service to create this preview. Nothing is stored on a server.',
+                'I agree to send my photo and these pieces to an image-generation service to create this preview.',
                 style: TextStyle(fontSize: 11),
               ),
             ),

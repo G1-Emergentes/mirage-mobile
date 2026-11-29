@@ -10,10 +10,17 @@ import '../application/avatar_controller.dart';
 import '../application/person_photo.dart';
 import '../domain/avatar_repository.dart';
 import '../infrastructure/dio_avatar_repository.dart';
+import '../infrastructure/body_photo_repository.dart';
 import 'measurements_screen.dart';
 
 class AvatarScreen extends StatefulWidget {
-  const AvatarScreen({super.key, this.controller, this.accessToken});
+  const AvatarScreen({
+    super.key,
+    this.controller,
+    this.accessToken,
+    this.bodyPhoto,
+  });
+  final BodyPhotoRepository? bodyPhoto;
   final AvatarController? controller;
   final Future<String> Function()? accessToken;
   @override
@@ -29,6 +36,47 @@ class _AvatarScreenState extends State<AvatarScreen> {
   bool consent = false, picking = false;
   // Fallback when the saved avatar cannot be opened: a body photo for outfit previews.
   bool previewConsent = false, photoKept = false;
+  String? keptNote;
+  late final BodyPhotoRepository? bodyPhoto =
+      widget.bodyPhoto ??
+      (widget.accessToken == null
+          ? null
+          : DioBodyPhotoRepository(accessToken: widget.accessToken!));
+
+  Future<void> _loadSaved() async {
+    try {
+      final saved = await bodyPhoto?.load();
+      if (!mounted || saved == null || photos[1] != null) return;
+      setState(() {
+        photos[1] = saved;
+        PersonPhoto.bytes = saved;
+        photoKept = previewConsent = true;
+        keptNote = 'This is the photo saved in your account.';
+      });
+    } catch (_) {
+      // Without it the user simply picks a photo.
+    }
+  }
+
+  Future<void> _keepPhoto() async {
+    final photo = photos[1]!;
+    PersonPhoto.bytes = photo;
+    String note = 'Photo saved to your account.';
+    try {
+      await bodyPhoto?.save(photo);
+    } on BodyPhotoFailure catch (e) {
+      note = '${e.message} It is used only until you close the app.';
+    } catch (_) {
+      note = 'Could not save it. It is used only until you close the app.';
+    }
+    if (mounted) {
+      setState(() {
+        photoKept = true;
+        keptNote = note;
+      });
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -38,6 +86,7 @@ class _AvatarScreenState extends State<AvatarScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (widget.controller == null) controller.restore();
+      _loadSaved();
       _recoverPhoto().catchError((_) {
         if (mounted) {
           setState(
@@ -116,7 +165,7 @@ class _AvatarScreenState extends State<AvatarScreen> {
       if (mounted) {
         setState(() {
           photos[slot] = bytes;
-          if (slot == 1) photoKept = false;
+          if (slot == 1) photoKept = previewConsent = false;
         });
       }
     } catch (_) {
@@ -296,7 +345,7 @@ class _AvatarScreenState extends State<AvatarScreen> {
                 value: previewConsent,
                 onChanged: (v) => setState(() => previewConsent = v!),
                 title: const Text(
-                  'I agree to send this photo to an image-generation service to preview outfits. It is not stored on a server.',
+                  'I agree to send this photo to an image-generation service to preview outfits, and to keep it privately in my account until I remove it.',
                   style: TextStyle(fontSize: 11),
                 ),
               ),
@@ -304,16 +353,13 @@ class _AvatarScreenState extends State<AvatarScreen> {
                 label: 'Use this photo',
                 arrow: false,
                 onPressed: previewConsent
-                    ? () {
-                        PersonPhoto.bytes = photos[1];
-                        setState(() => photoKept = true);
-                      }
+                    ? _keepPhoto
                     : null,
               ),
               if (photoKept) ...[
                 const SizedBox(height: 12),
                 notice(
-                  'Photo saved. Next: pick up to 3 pieces in your closet and tap Try on.',
+                  '$keptNote Next: pick up to 3 pieces in your closet and tap Try on.',
                 ),
                 const SizedBox(height: 12),
                 MirageButton(

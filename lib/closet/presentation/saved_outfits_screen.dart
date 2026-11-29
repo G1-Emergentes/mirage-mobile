@@ -389,20 +389,33 @@ class _SaveLookButtonState extends State<SaveLookButton> {
   }
 }
 
-/// "Saved Outfits": what the user chose to keep. Tap one to open it.
-class SavedOutfitsScreen extends StatefulWidget {
-  const SavedOutfitsScreen({super.key, required this.module});
+/// The Outfits and Looks tabs of My Closet: the saved outfits, or only the pictures the
+/// user kept from trying them on. Tap one to open it.
+class SavedOutfits extends StatefulWidget {
+  const SavedOutfits({super.key, required this.module, this.looks = false});
   final ClosetModule module;
+  final bool looks;
   @override
-  State<SavedOutfitsScreen> createState() => _SavedOutfitsScreenState();
+  State<SavedOutfits> createState() => _SavedOutfitsState();
 }
 
-class _SavedOutfitsScreenState extends State<SavedOutfitsScreen> {
+class _SavedOutfitsState extends State<SavedOutfits> {
   @override
   void initState() {
     super.initState();
-    widget.module.outfits.load();
+    // Loading notifies listeners, so it starts after this first build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.module.outfits.load();
+    });
   }
+
+  void _openOutfit(SavedOutfit outfit) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: outfitDetailRoute),
+      builder: (_) =>
+          OutfitDetailScreen(module: widget.module, outfitId: outfit.id),
+    ),
+  );
 
   Widget _card(SavedOutfit outfit) {
     final module = widget.module;
@@ -416,12 +429,7 @@ class _SavedOutfitsScreenState extends State<SavedOutfitsScreen> {
       child: InkWell(
         key: ValueKey('outfit-${outfit.id}'),
         borderRadius: BorderRadius.circular(26),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            settings: const RouteSettings(name: outfitDetailRoute),
-            builder: (_) => OutfitDetailScreen(module: module, outfitId: outfit.id),
-          ),
-        ),
+        onTap: () => _openOutfit(outfit),
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
@@ -478,41 +486,86 @@ class _SavedOutfitsScreenState extends State<SavedOutfitsScreen> {
     );
   }
 
+  Widget _looks(List<SavedOutfit> saved) => LayoutBuilder(
+    builder: (context, constraints) => Wrap(
+      spacing: 12,
+      runSpacing: 14,
+      children: [
+        for (final outfit in saved)
+          SizedBox(
+            width: (constraints.maxWidth - 12) / 2,
+            child: InkWell(
+              key: ValueKey('look-tile-${outfit.id}'),
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => _openOutfit(outfit),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: AspectRatio(
+                      aspectRatio: 2 / 3,
+                      child: _OutfitImage(
+                        key: ValueKey(
+                          'grid-${outfit.id}-${outfit.imageVersion}',
+                        ),
+                        outfits: widget.module.outfits,
+                        id: outfit.id,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    outfit.name ?? 'Outfit',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([widget.module.outfits, widget.module.closet]),
     builder: (context, _) {
       final outfits = widget.module.outfits;
-      return MirageScreen(
-        topPadding: 0,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClosetTopBar(onBack: () => Navigator.of(context).pop()),
-            const SizedBox(height: 8),
-            const Text('Saved Outfits', style: titleStyle),
-            const SizedBox(height: 16),
-            if (outfits.loading && !outfits.loaded)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 60),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (outfits.error != null && !outfits.loaded) ...[
-              MirageNotice(outfits.error!, error: true),
-              const SizedBox(height: 12),
-              MirageButton(
-                label: 'Try again',
-                arrow: false,
-                onPressed: outfits.load,
-              ),
-            ] else if (outfits.outfits.isEmpty)
-              const MirageNotice(
-                'No outfits yet. Open a piece and tap Armar to create your first one.',
-              )
-            else
-              for (final outfit in outfits.outfits) _card(outfit),
-          ],
-        ),
+      final shown = widget.looks
+          ? outfits.outfits.where((o) => o.hasImage).toList()
+          : outfits.outfits;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (outfits.loading && !outfits.loaded)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 60),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (outfits.error != null && !outfits.loaded) ...[
+            MirageNotice(outfits.error!, error: true),
+            const SizedBox(height: 12),
+            MirageButton(
+              label: 'Try again',
+              arrow: false,
+              onPressed: outfits.load,
+            ),
+          ] else if (shown.isEmpty)
+            MirageNotice(
+              widget.looks
+                  ? 'No looks yet. Try on an outfit and tap Save Look to Outfit.'
+                  : 'No outfits yet. Open a piece and tap Armar to create your first one.',
+            )
+          else if (widget.looks)
+            _looks(shown)
+          else
+            for (final outfit in shown) _card(outfit),
+          const SizedBox(height: 12),
+        ],
       );
     },
   );
