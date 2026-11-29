@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 
 import '../domain/closet_repository.dart';
 import '../domain/garment.dart';
+import '../../shared/config/app_environment.dart';
 import 'dio_closet_repository.dart';
 
 /// One row of `GET /garments/models?ids=…`: what a card or picker needs.
@@ -78,7 +79,7 @@ class AccessoryModelApi {
     _dio.options = BaseOptions(
       baseUrl:
           baseUrl ??
-          (configured.isEmpty
+          (AppEnvironment.useApiGateway || configured.isEmpty
               ? '${serviceUrl('', 8000)}/try-on'
               : configured.replaceFirst(RegExp(r'/$'), '')),
       connectTimeout: const Duration(seconds: 10),

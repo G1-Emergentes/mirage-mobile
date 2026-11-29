@@ -4,11 +4,13 @@ import '../../shared/config/app_environment.dart';
 import '../domain/closet_repository.dart';
 import '../domain/garment.dart';
 
-/// Origin of a sibling service next to IAM (same host, another port). Can be overridden
-/// with `--dart-define` for a deployment.
+/// The shared gateway base or a sibling service in direct development mode.
 String serviceUrl(String override, int port) {
-  if (override.isNotEmpty) return override;
+  if (!AppEnvironment.useApiGateway && override.isNotEmpty) return override;
   final origin = Uri.parse(AppEnvironment.local().apiBaseUrl);
+  if (AppEnvironment.useApiGateway) {
+    return origin.replace(path: '/api/v1').toString();
+  }
   return origin.replace(port: port, path: '/api/v1').toString();
 }
 
@@ -31,7 +33,6 @@ Future<T> guardCalls<T>(Future<T> Function() action) async {
 class DioClosetRepository implements ClosetRepository {
   DioClosetRepository({Dio? dio, String? baseUrl, required this.accessToken})
     : _dio = dio ?? Dio() {
-    // shortcut: local development URL (loopback, no gateway); set CLOSET_BASE_URL to deploy.
     _dio.options = BaseOptions(
       baseUrl:
           baseUrl ??

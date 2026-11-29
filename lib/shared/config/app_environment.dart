@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 class AppEnvironment {
   const AppEnvironment({required this.apiBaseUrl});
   final String apiBaseUrl;
+  static const useApiGateway = bool.fromEnvironment('USE_API_GATEWAY');
 
   factory AppEnvironment.local() {
     const configured = String.fromEnvironment('API_BASE_URL');
