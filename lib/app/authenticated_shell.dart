@@ -7,7 +7,8 @@ import '../closet/domain/garment.dart';
 import '../closet/presentation/category_screen.dart';
 import '../closet/presentation/closet_screen.dart';
 import '../closet/presentation/try_on_screens.dart';
-import '../explore/presentation/screens/explore_screen.dart';
+import '../social/community_screen.dart';
+import '../social/social_repository.dart';
 import '../face_try_on/presentation/glasses_try_on_screen.dart';
 import '../home/presentation/screens/home_screen.dart';
 import '../recommendation/chat_controller.dart';
@@ -26,10 +27,12 @@ class AuthenticatedShell extends StatefulWidget {
     required this.controller,
     this.closetModule,
     this.recommendationRepository,
+    this.socialRepository,
   });
   final IamController controller;
   final ClosetModule? closetModule;
   final RecommendationRepository? recommendationRepository;
+  final SocialRepository? socialRepository;
   @override
   State<AuthenticatedShell> createState() => _AuthenticatedShellState();
 }
@@ -52,10 +55,16 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
       widget.closetModule ??
       ClosetModule(accessToken: widget.controller.avatarAccessToken);
 
+  SocialRepository? _social;
+  SocialRepository get social => _social ??=
+      widget.socialRepository ??
+      DioSocialRepository(accessToken: widget.controller.avatarAccessToken);
+
   @override
   void dispose() {
     _chat?.dispose();
     selected.dispose();
+    _social?.close();
     _closet?.dispose();
     super.dispose();
   }
@@ -168,7 +177,12 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
             onTryOn: () => _open(ReadyToTryScreen(module: closet)),
           ),
         ),
-        3 => ExploreScreen(navigation: navigation, onHome: () => _select(0)),
+        3 => CommunityScreen(
+          social: social,
+          closet: closet,
+          navigation: navigation,
+          onHome: () => _select(0),
+        ),
         4 => AccountScreen(
           controller: widget.controller,
           bottomNavigationBar: navigation,

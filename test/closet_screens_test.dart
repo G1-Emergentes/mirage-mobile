@@ -72,11 +72,17 @@ void main() {
     expect(find.text('1 pieces'), findsNWidgets(3)); // bottoms, shoes, accessories
     expect(find.text('Tops'), findsWidgets);
     expect(find.text('+ Add New Item'), findsOneWidget);
-    // Choosing a chip shows only that group.
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Shoes'));
+    // The three views of the closet.
+    for (final tab in ['Clothes', 'Outfits', 'Looks']) {
+      expect(find.widgetWithText(ChoiceChip, tab), findsOneWidget);
+    }
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Outfits'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('group-shoes')), findsOneWidget);
     expect(find.byKey(const ValueKey('group-tops')), findsNothing);
+    expect(find.textContaining('No outfits yet'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Looks'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No looks yet'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -203,8 +209,11 @@ void main() {
     );
     await outfits.attachImage('o0', Uint8List(1), 'image/png');
     final module = await openCloset(tester, outfits: outfits);
-    await tester.ensureVisible(find.byKey(const ValueKey('saved-outfits')));
-    await tester.tap(find.byKey(const ValueKey('saved-outfits')));
+    // Its saved picture is listed under Looks.
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Looks'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('look-tile-o0')), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Outfits'));
     await tester.pumpAndSettle();
     expect(find.text('Fiesta'), findsOneWidget);
     expect(find.text('LOOK SAVED'), findsOneWidget);
