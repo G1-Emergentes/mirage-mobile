@@ -8,6 +8,7 @@ import 'package:miragemobile/closet/domain/outfit.dart';
 import 'package:miragemobile/shared/theme/mirage_theme.dart';
 import 'package:miragemobile/social/community_screen.dart';
 import 'package:miragemobile/social/copy_look.dart';
+import 'package:miragemobile/social/latest_posts.dart';
 
 import 'closet_fakes.dart';
 import 'support/fake_social_repository.dart';
@@ -60,6 +61,27 @@ void main() {
     expect(social.log, contains('comment p1 Love it'));
     expect(find.text('Love it'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Home shows the latest posts and opens Community', (
+    tester,
+  ) async {
+    var opened = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: mirageTheme(),
+        home: Scaffold(
+          body: LatestPosts(
+            social: FakeSocialRepository()..items = [fakePost()],
+            onOpen: () => opened = true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Mia Chen'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('latest-p1')));
+    expect(opened, isTrue);
   });
 
   test('copying a look creates reference pieces and an outfit', () async {

@@ -8,6 +8,7 @@ import '../closet/presentation/category_screen.dart';
 import '../closet/presentation/closet_screen.dart';
 import '../closet/presentation/try_on_screens.dart';
 import '../social/community_screen.dart';
+import '../social/latest_posts.dart';
 import '../social/social_repository.dart';
 import '../face_try_on/presentation/glasses_try_on_screen.dart';
 import '../home/presentation/screens/home_screen.dart';
@@ -198,6 +199,7 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
             onCloset: () => _select(1),
             onCategory: _openCategory,
             onExplore: () => _select(3),
+            discover: LatestPosts(social: social, onOpen: () => _select(3)),
             onRecommendations: () => _open(const RecommendationsScreen()),
             onTryOnGlasses: () => _open(GlassesTryOnScreen.forCloset(closet)),
           ),
