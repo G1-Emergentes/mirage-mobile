@@ -127,7 +127,6 @@ abstract class SocialRepository {
 class DioSocialRepository implements SocialRepository {
   DioSocialRepository({Dio? dio, String? baseUrl, required this.accessToken})
     : _dio = dio ?? Dio() {
-    // shortcut: local development URL (no gateway yet); set SOCIAL_BASE_URL to deploy.
     _dio.options = BaseOptions(
       baseUrl:
           baseUrl ??
