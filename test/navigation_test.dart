@@ -62,6 +62,7 @@ void main() {
       // The shell owns (and disposes) the module it is given.
       final module = ClosetModule(
         accessToken: controller.avatarAccessToken,
+        bodyPhotoRepository: FakeBodyPhoto(),
         closetRepository: _AuthenticatedCloset(controller.avatarAccessToken)
           ..serveUrls = false
           ..items = [piece('one', name: 'Linen shirt')],
