@@ -17,12 +17,12 @@ y generar una vista previa con IA sobre una foto del usuario. Misma forma que `a
 
 ## Servicios que necesita (en la PC)
 
-- IAM `:8080` (login), Digital Closet `:8081` (prendas) y su worker de visualización `:8082`
-  (ver el README de `digital-closet-service`). El token es el mismo de IAM.
+- IAM `:8080` (login) y Digital Closet `:8081` (prendas, outfits y generación de looks con IA;
+  ver el README de `digital-closet-service`). El token es el mismo de IAM.
 - Emulador Android: `10.0.2.2` en lugar de `127.0.0.1`. Las direcciones salen de
   `API_BASE_URL` cambiando el puerto; se pueden fijar con
   `--dart-define=CLOSET_BASE_URL=http://10.0.2.2:8081/api/v1` y
-  `--dart-define=TRYON_BASE_URL=http://10.0.2.2:8082/api/v1`.
+  `--dart-define=TRYON_BASE_URL=http://10.0.2.2:8081/api/v1` (el mismo servicio).
 - La foto de la persona sale de la que el usuario elige en "Ready to Try" (queda en memoria,
   `avatar/application/person_photo.dart`) o, si no hay, de su avatar guardado en IAM.
 

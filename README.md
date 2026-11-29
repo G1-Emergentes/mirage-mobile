@@ -21,7 +21,7 @@ Copy-Item config/local.example.json config/local.json  # solo si no existe
 ```
 
 `config/local.json` ya está preparado en esta PC y está ignorado por Git. Contiene
-las URLs públicas de los servicios (IAM 8080, Closet 8081, prueba virtual 8082 y Recommendation 8085). Se lee con
+las URLs públicas de los servicios (IAM 8080, Closet 8081, que también genera los looks, y Recommendation 8085). Se lee con
 `--dart-define-from-file`; no es un asset ni necesita `flutter_dotenv`.
 Las variables compiladas pueden extraerse de una app: nunca pongas secretos,
 service_role, contraseñas de BD ni credenciales SMTP allí.
@@ -60,7 +60,7 @@ Google está conectado en Android; Apple sigue pendiente. La cuenta conecta con 
 de avatar y medidas. Tras login o restaurar sesión se abre Home. La barra inferior
 permite ir a Closet, Create, Explore y Profile. Closet y Create comparten una
 bandeja de prendas y el flujo de prueba de outfits. Para probarlo con datos reales,
-inicia IAM, Digital Closet y el worker de visualización. Consulta la
+inicia IAM y Digital Closet. Consulta la
 [configuración del módulo Closet](lib/closet/README.md) y el
 [alcance de las pantallas](ARCHITECTURE.md#pantallas-de-mirage-y-preparación-para-el-api-gateway).
 
