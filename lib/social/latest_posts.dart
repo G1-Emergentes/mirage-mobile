@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../shared/widgets/mirage_feature_components.dart';
@@ -14,11 +16,29 @@ class LatestPosts extends StatefulWidget {
 }
 
 class _LatestPostsState extends State<LatestPosts> {
-  // Home must not break when the social service is off: a failure shows the plain notice.
-  late final Future<List<SocialPost>> _posts = widget.social
-      .posts()
-      .then((page) => page.items.take(3).toList())
-      .catchError((_) => <SocialPost>[]);
+  late final Future<List<SocialPost>> _posts = _load();
+  Timer? _retry;
+
+  @override
+  void dispose() {
+    _retry?.cancel();
+    super.dispose();
+  }
+
+  // A sleeping server can fail the first request, so it retries. Home must not break
+  // when the social service is off: after that it shows the plain notice.
+  Future<List<SocialPost>> _load() async {
+    for (var attempt = 1; ; attempt++) {
+      try {
+        return (await widget.social.posts()).items.take(3).toList();
+      } catch (_) {
+        if (attempt == 3 || !mounted) return const [];
+        final wait = Completer<void>();
+        _retry = Timer(const Duration(seconds: 5), wait.complete);
+        await wait.future;
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<List<SocialPost>>(

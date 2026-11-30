@@ -61,6 +61,13 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
       widget.socialRepository ??
       DioSocialRepository(accessToken: widget.controller.avatarAccessToken);
 
+  // Home shows closet photos, so they are requested as soon as the user is signed in.
+  @override
+  void initState() {
+    super.initState();
+    unawaited(closet.closet.load());
+  }
+
   @override
   void dispose() {
     _chat?.dispose();

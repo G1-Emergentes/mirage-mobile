@@ -75,7 +75,10 @@ enum ModelVariant {
 class AccessoryModelApi {
   AccessoryModelApi({required this.accessToken, Dio? dio, String? baseUrl})
     : _dio = dio ?? Dio() {
-    const configured = String.fromEnvironment('ACCESSORY_3D_BASE_URL');
+    const configured = String.fromEnvironment(
+      'ACCESSORY_3D_BASE_URL',
+      defaultValue: AppEnvironment.tryOnUrl,
+    );
     _dio.options = BaseOptions(
       baseUrl:
           baseUrl ??

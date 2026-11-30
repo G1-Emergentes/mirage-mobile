@@ -13,6 +13,10 @@ class AppEnvironment {
   static const socialUrl = hosted
       ? 'https://mirage-social.onrender.com/api/v1'
       : '';
+  // shortcut: Try-On runs on a teammate's PC behind ngrok; update this link when it changes.
+  static const tryOnUrl = hosted
+      ? 'https://5670-181-66-137-136.ngrok-free.app/api/v1/try-on'
+      : '';
   static const bodyPhotoUrl = hosted
       ? 'https://mirage-iam.onrender.com/api/v1'
       : '';
