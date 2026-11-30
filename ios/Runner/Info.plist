@@ -5,7 +5,7 @@
 	<key>io.flutter.embedded_views_preview</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Take a full-body photo to create your Mirage avatar.</string>
+	<string>Scan Mirage QR codes and take a full-body photo for your avatar.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Select reference photos for your avatar or accessories in Mirage.</string>
 	<key>CFBundleDevelopmentRegion</key>

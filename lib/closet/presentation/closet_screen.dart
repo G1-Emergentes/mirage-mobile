@@ -7,6 +7,7 @@ import 'add_item_screen.dart';
 import 'category_screen.dart';
 import 'closet_widgets.dart';
 import 'saved_outfits_screen.dart';
+import 'store_qr_screen.dart';
 import 'try_on_screens.dart';
 
 /// "My Closet": clothes by group, saved outfits and saved looks. Root of the Closet tab.
@@ -205,6 +206,11 @@ class _ClosetScreenState extends State<ClosetScreen> {
               for (final group in ClosetGroup.values) _groupCard(group),
             ],
             _trayBar(),
+            OutlinedButton.icon(
+              onPressed: () => _open(StoreQrScreen(module: widget.module)),
+              icon: const Icon(Icons.qr_code_scanner),
+              label: const Text('Scan store QR'),
+            ),
             MirageButton(
               key: const ValueKey('add-item'),
               label: '+ Add New Item',

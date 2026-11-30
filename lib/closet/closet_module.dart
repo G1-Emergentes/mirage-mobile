@@ -11,6 +11,7 @@ import 'infrastructure/dio_closet_repository.dart';
 import 'infrastructure/dio_outfit_repository.dart';
 import 'infrastructure/dio_try_on_repository.dart';
 import 'infrastructure/accessory_model_api.dart';
+import 'infrastructure/store_qr_api.dart';
 
 /// Composition root of the closet: the controllers its screens share.
 class ClosetModule {
@@ -34,6 +35,7 @@ class ClosetModule {
          outfitRepository ?? DioOutfitRepository(accessToken: accessToken),
        ),
        tray = OutfitTray(),
+       storeQr = StoreQrApi(accessToken: accessToken),
        accessoryModels =
            accessoryModelApi ?? AccessoryModelApi(accessToken: accessToken) {
     models3d = AccessoryModelsController(accessoryModels);
@@ -43,6 +45,7 @@ class ClosetModule {
   final TryOnController tryOn;
   final OutfitsController outfits;
   final OutfitTray tray;
+  final StoreQrApi storeQr;
 
   /// Saved outfit the current try-on belongs to, so its look can be saved back to it.
   String? activeOutfitId;
@@ -62,5 +65,6 @@ class ClosetModule {
     tray.dispose();
     models3d.dispose();
     accessoryModels.close();
+    storeQr.close();
   }
 }
