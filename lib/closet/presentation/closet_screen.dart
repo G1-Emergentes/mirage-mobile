@@ -7,6 +7,7 @@ import 'add_item_screen.dart';
 import 'category_screen.dart';
 import 'closet_widgets.dart';
 import 'saved_outfits_screen.dart';
+import 'store_management_screen.dart';
 import 'store_qr_screen.dart';
 import 'try_on_screens.dart';
 
@@ -206,6 +207,12 @@ class _ClosetScreenState extends State<ClosetScreen> {
               for (final group in ClosetGroup.values) _groupCard(group),
             ],
             _trayBar(),
+            OutlinedButton.icon(
+              onPressed: () =>
+                  _open(StoreManagementScreen(api: widget.module.storeQr)),
+              icon: const Icon(Icons.storefront_outlined),
+              label: const Text('My Store'),
+            ),
             OutlinedButton.icon(
               onPressed: () => _open(StoreQrScreen(module: widget.module)),
               icon: const Icon(Icons.qr_code_scanner),
