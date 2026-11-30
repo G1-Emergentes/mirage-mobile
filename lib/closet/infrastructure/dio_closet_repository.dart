@@ -8,7 +8,7 @@ import '../domain/garment.dart';
 String serviceUrl(String override, int port) {
   if (!AppEnvironment.useApiGateway && override.isNotEmpty) return override;
   final origin = Uri.parse(AppEnvironment.local().apiBaseUrl);
-  if (AppEnvironment.useApiGateway) {
+  if (AppEnvironment.useApiGateway || AppEnvironment.hosted) {
     return origin.replace(path: '/api/v1').toString();
   }
   return origin.replace(port: port, path: '/api/v1').toString();

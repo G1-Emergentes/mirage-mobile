@@ -20,8 +20,13 @@ abstract class BodyPhotoRepository {
 class DioBodyPhotoRepository implements BodyPhotoRepository {
   DioBodyPhotoRepository({required this.accessToken, Dio? dio})
     : _dio = dio ?? Dio() {
+    // The gateway does not route /body-photo, so IAM can be addressed directly.
+    const iam = String.fromEnvironment(
+      'BODY_PHOTO_BASE_URL',
+      defaultValue: AppEnvironment.bodyPhotoUrl,
+    );
     _dio.options = BaseOptions(
-      baseUrl: '${AppEnvironment.local().apiBaseUrl}/api/v1',
+      baseUrl: iam.isEmpty ? '${AppEnvironment.local().apiBaseUrl}/api/v1' : iam,
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 20),
       sendTimeout: const Duration(seconds: 60),

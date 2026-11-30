@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 
 import '../closet/infrastructure/dio_closet_repository.dart';
+import '../shared/config/app_environment.dart';
 
 class SocialFailure implements Exception {
   const SocialFailure(this.message);
@@ -130,7 +131,7 @@ class DioSocialRepository implements SocialRepository {
     _dio.options = BaseOptions(
       baseUrl:
           baseUrl ??
-          '${serviceUrl(const String.fromEnvironment('SOCIAL_BASE_URL'), 8083)}/social',
+          '${serviceUrl(const String.fromEnvironment('SOCIAL_BASE_URL', defaultValue: AppEnvironment.socialUrl), 8083)}/social',
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 60),
       sendTimeout: const Duration(seconds: 60),

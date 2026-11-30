@@ -5,12 +5,21 @@ class AppEnvironment {
   final String apiBaseUrl;
   static const useApiGateway = bool.fromEnvironment('USE_API_GATEWAY');
 
+  /// Without API_BASE_URL the app uses the services deployed on Render. For local
+  /// services pass it, e.g. --dart-define=API_BASE_URL=http://10.0.2.2:8080
+  static const hosted = String.fromEnvironment('API_BASE_URL') == '';
+  static const gatewayUrl = 'https://mirage-api-gateway.onrender.com';
+  // The gateway does not reach Social nor route /body-photo: those go direct.
+  static const socialUrl = hosted
+      ? 'https://mirage-social.onrender.com/api/v1'
+      : '';
+  static const bodyPhotoUrl = hosted
+      ? 'https://mirage-iam.onrender.com/api/v1'
+      : '';
+
   factory AppEnvironment.local() {
     const configured = String.fromEnvironment('API_BASE_URL');
-    final fallback = !kIsWeb && defaultTargetPlatform == TargetPlatform.android
-        ? 'http://10.0.2.2:8080'
-        : 'http://127.0.0.1:8080';
-    final value = configured.isEmpty ? fallback : configured;
+    final value = configured.isEmpty ? gatewayUrl : configured;
     final uri = Uri.tryParse(value);
     if (uri == null ||
         !uri.hasAuthority ||

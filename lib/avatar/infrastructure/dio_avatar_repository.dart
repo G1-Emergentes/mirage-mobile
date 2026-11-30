@@ -10,9 +10,13 @@ class DioAvatarRepository implements AvatarRepository {
     const configured = String.fromEnvironment('AVATAR_BASE_URL');
     final url =
         baseUrl ??
-        (configured.isEmpty
-            ? origin.replace(port: 8093).toString()
-            : configured);
+        (configured.isNotEmpty
+            ? configured
+            // Avatar reconstruction is not deployed: on Render this only lets the
+            // screen open and report the service as unavailable.
+            : AppEnvironment.hosted
+            ? 'http://127.0.0.1:8093'
+            : origin.replace(port: 8093).toString());
     final uri = Uri.parse(url);
     // shortcut: loopback API has no account authorization; use IAM gateway before public deployment.
     if (kReleaseMode ||
