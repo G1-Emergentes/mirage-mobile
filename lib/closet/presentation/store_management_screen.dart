@@ -74,6 +74,9 @@ class _StoreManagementScreenState extends State<StoreManagementScreen> {
           'PHOTO_UPLOAD_FAILED' =>
             'Could not upload the catalog photo. Try again.',
           'UNAUTHORIZED' => 'Sign in again to manage your store.',
+          'STORE_LIST_ROUTE_UNAVAILABLE' =>
+            'My Store requires the updated gateway and Store Catalog service.',
+          'NETWORK' => 'Could not reach Store Catalog. Check your API connection.',
           'STORE_NOT_FOUND' =>
             'This store is no longer available to your account.',
           'SKU_ALREADY_EXISTS' =>
@@ -85,8 +88,9 @@ class _StoreManagementScreenState extends State<StoreManagementScreen> {
         },
       );
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() => _error = 'Could not complete the request. Try again.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

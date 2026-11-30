@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
+import '../domain/closet_repository.dart';
 import 'dio_closet_repository.dart';
 
 class StoreQrApi {
@@ -29,11 +30,19 @@ class StoreQrApi {
   );
 
   Future<List<Map<String, dynamic>>> ownedStores() => guardCalls(() async {
-    final response = await _dio.get<List<dynamic>>(
-      '/stores',
-      options: await _auth(),
-    );
-    return response.data!.cast<Map<String, dynamic>>();
+    try {
+      final response = await _dio.get<List<dynamic>>(
+        '/stores',
+        options: await _auth(),
+      );
+      return response.data!.cast<Map<String, dynamic>>();
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      if (status == 404 || status == 405) {
+        throw const ClosetException('STORE_LIST_ROUTE_UNAVAILABLE');
+      }
+      rethrow;
+    }
   });
 
   Future<Map<String, dynamic>> createStore(String name) => guardCalls(() async {
